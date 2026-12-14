@@ -193,8 +193,7 @@ private fun HomeScreen(status: VpnStatus, message: String, onStart: () -> Unit, 
                 Column(Modifier.weight(1f)) {
                     Text("СЕТЕВОЙ ПРОФИЛЬ", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
                     Spacer(Modifier.height(9.dp))
-                    Text("Настрой своё
-подключение", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
+                    Text("Настрой своё\\nподключение", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold, lineHeight = 29.sp)
                     Text("Локальная имитация сетевых условий.", color = Muted, fontSize = 12.sp)
                 }
                 Surface(color = Color(0xFF202C47), shape = RoundedCornerShape(18.dp)) {
