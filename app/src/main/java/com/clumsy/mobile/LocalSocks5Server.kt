@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -117,34 +118,51 @@ class LocalSocks5Server(
             return
         }
 
-        val done = AtomicBoolean(false)
-        fun finish() {
-            if (done.compareAndSet(false, true)) {
+        val closed = AtomicBoolean(false)
+        val finishedDirections = AtomicInteger(0)
+
+        fun closePair() {
+            if (closed.compareAndSet(false, true)) {
                 try { client.close() } catch (_: Exception) { }
                 try { remote.close() } catch (_: Exception) { }
             }
         }
 
-        workers.execute { relayTcp(client, remote, ::finish, true) }
-        workers.execute { relayTcp(remote, client, ::finish, false) }
+        fun directionFinished(gracefulEof: Boolean) {
+            if (!gracefulEof || finishedDirections.incrementAndGet() >= 2) {
+                closePair()
+            }
+        }
+
+        workers.execute { relayTcp(client, remote, ::directionFinished, true) }
+        workers.execute { relayTcp(remote, client, ::directionFinished, false) }
         try {
-            while (!done.get() && !stopped) Thread.sleep(100)
+            while (!closed.get() && !stopped) Thread.sleep(100)
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
         } finally {
-            finish()
+            closePair()
             activeSockets.remove(remote)
         }
     }
 
-    private fun relayTcp(source: Socket, destination: Socket, finish: () -> Unit, outbound: Boolean) {
+    private fun relayTcp(
+        source: Socket,
+        destination: Socket,
+        onDirectionFinished: (Boolean) -> Unit,
+        outbound: Boolean
+    ) {
+        var gracefulEof = false
         try {
             val input = source.getInputStream()
             val output = destination.getOutputStream()
             val buffer = ByteArray(16 * 1024)
             while (!stopped) {
                 val count = input.read(buffer)
-                if (count < 0) break
+                if (count < 0) {
+                    gracefulEof = true
+                    break
+                }
                 val chunk = buffer.copyOf(count)
                 shaper.shapeTcp(chunk, SettingsStore.load())
                 output.write(chunk)
@@ -152,8 +170,12 @@ class LocalSocks5Server(
                 if (outbound) RuntimeState.recordTx(count) else RuntimeState.recordRx(count)
             }
         } catch (_: Exception) {
+            gracefulEof = false
         } finally {
-            finish()
+            if (gracefulEof) {
+                try { destination.shutdownOutput() } catch (_: Exception) { }
+            }
+            onDirectionFinished(gracefulEof)
         }
     }
 
