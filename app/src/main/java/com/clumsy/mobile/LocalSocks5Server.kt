@@ -125,8 +125,8 @@ class LocalSocks5Server(
             }
         }
 
-        workers.execute { relayTcp(client, remote, finish, true) }
-        workers.execute { relayTcp(remote, client, finish, false) }
+        workers.execute { relayTcp(client, remote, ::finish, true) }
+        workers.execute { relayTcp(remote, client, ::finish, false) }
         try {
             while (!done.get() && !stopped) Thread.sleep(100)
         } catch (_: InterruptedException) {
