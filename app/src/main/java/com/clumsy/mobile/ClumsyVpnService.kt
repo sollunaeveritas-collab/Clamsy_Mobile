@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import hev.htproxy.TProxyService
 import java.io.File
+import java.net.InetAddress
 import java.util.concurrent.Executors
 
 class ClumsyVpnService : VpnService() {
@@ -56,20 +57,23 @@ class ClumsyVpnService : VpnService() {
                 .setMtu(1500)
                 .addAddress("198.18.0.1", 32)
                 .addRoute("0.0.0.0", 0)
-                .addDnsServer("1.1.1.1")
+                .addDnsServer(InetAddress.getByName("1.1.1.1"))
                 .addAddress("fc00::1", 128)
                 .addRoute("::", 0)
-                .addDnsServer("2606:4700:4700::1111")
+                .addDnsServer(InetAddress.getByName("2606:4700:4700::1111"))
                 .setBlocking(false)
 
             if (profile.selectedOnly) {
+                var allowedCount = 0
                 profile.selectedApps.forEach { packageName ->
                     try {
                         builder.addAllowedApplication(packageName)
+                        allowedCount++
                     } catch (e: Exception) {
                         android.util.Log.w(TAG, "Cannot include $packageName", e)
                     }
                 }
+                if (allowedCount == 0) throw IllegalStateException("Нет доступных приложений в выбранном списке")
             } else {
                 builder.addDisallowedApplication(packageName)
             }
