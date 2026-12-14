@@ -1,5 +1,5 @@
 name: Android CI
-# Build pipeline for API 29+ and pinned Android tun2socks AAR; rerun after Kotlin fixes
+# Build pipeline for API 29+ and pinned Android tun2socks AAR; debug + minified release build
 
 on:
   push:
@@ -46,13 +46,21 @@ jobs:
       - name: Download pinned native tunnel AAR
         run: bash scripts/prepare-native.sh
 
-      - name: Run unit tests and assemble APK
-        run: gradle testDebugUnitTest assembleDebug --stacktrace
+      - name: Run unit tests and assemble debug/release APKs
+        run: gradle testDebugUnitTest assembleDebug assembleRelease --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Clumsy-Mobile-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload unsigned release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Clumsy-Mobile-release-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 14
