@@ -241,7 +241,7 @@ private fun HomeScreen(status: VpnStatus, message: String, onStart: () -> Unit, 
             ThinDivider()
             SliderSetting(
                 "Throttle", "Ограничение скорости (0 — без лимита)",
-                settings.throttleKbps, if (settings.throttleKbps >= 1000) "Мбит/с × 0.001" else "Кбит/с",
+                settings.throttleKbps, "Кбит/с",
                 0..20_000
             ) {
                 settings = settings.copy(throttleKbps = it); SettingsStore.update { settings }
