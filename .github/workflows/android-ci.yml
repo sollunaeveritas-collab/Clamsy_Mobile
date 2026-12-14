@@ -1,5 +1,5 @@
 name: Android CI
-# Build pipeline for the API 29+ app and pinned Android tun2socks AAR
+# Build pipeline for API 29+ and pinned Android tun2socks AAR; rerun after Kotlin fixes
 
 on:
   push:
