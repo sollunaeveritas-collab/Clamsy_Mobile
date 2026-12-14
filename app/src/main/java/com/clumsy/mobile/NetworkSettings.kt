@@ -4,9 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 
 data class NetworkSettings(
-    val lagMs: Int = 100,
-    val jitterMs: Int = 20,
-    val packetLossPercent: Int = 5,
+    val lagMs: Int = 0,
+    val jitterMs: Int = 0,
+    val packetLossPercent: Int = 0,
     val duplicatePercent: Int = 0,
     val reorderPercent: Int = 0,
     val throttleKbps: Int = 0,
@@ -45,9 +45,9 @@ object SettingsStore {
     fun load(): NetworkSettings {
         val p = checkNotNull(prefs) { "SettingsStore.init(context) must be called first" }
         return NetworkSettings(
-            lagMs = p.getInt(KEY_LAG, 100),
-            jitterMs = p.getInt(KEY_JITTER, 20),
-            packetLossPercent = p.getInt(KEY_LOSS, 5),
+            lagMs = p.getInt(KEY_LAG, 0),
+            jitterMs = p.getInt(KEY_JITTER, 0),
+            packetLossPercent = p.getInt(KEY_LOSS, 0),
             duplicatePercent = p.getInt(KEY_DUPLICATE, 0),
             reorderPercent = p.getInt(KEY_REORDER, 0),
             throttleKbps = p.getInt(KEY_THROTTLE, 0),
