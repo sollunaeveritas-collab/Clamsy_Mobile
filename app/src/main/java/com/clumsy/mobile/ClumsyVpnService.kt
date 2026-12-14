@@ -88,7 +88,7 @@ class ClumsyVpnService : VpnService() {
                   mtu: 1500
                   ipv4: 198.18.0.1
                   ipv6: 'fc00::1'
-                  icmp: 'reply'
+                  icmp: 'off'
                 socks5:
                   address: '127.0.0.1'
                   port: $socksPort
